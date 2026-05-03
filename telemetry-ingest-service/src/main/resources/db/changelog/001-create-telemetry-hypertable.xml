@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="001-create-telemetry-table" author="iot-platform">
+        <sql>
+            CREATE TABLE telemetry (
+                timestamp TIMESTAMPTZ NOT NULL,
+                device_id VARCHAR(64) NOT NULL,
+                metric_type VARCHAR(32) NOT NULL,
+                value DOUBLE PRECISION NOT NULL,
+                unit VARCHAR(16) NOT NULL
+            );
+        </sql>
+
+        <createIndex tableName="telemetry" indexName="idx_telemetry_device_time">
+            <column name="device_id"/>
+            <column name="timestamp" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="001-convert-to-hypertable" author="iot-platform">
+        <sql>SELECT create_hypertable('telemetry', 'timestamp');</sql>
+    </changeSet>
+
+</databaseChangeLog>

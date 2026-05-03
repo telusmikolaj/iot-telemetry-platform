@@ -1,0 +1,70 @@
+global:
+  kafkaBootstrapServers: kafka:9092
+  postgres:
+    host: timescaledb
+    port: 5432
+    database: iot_telemetry
+    username: iot
+    password: iot_password
+  redis:
+    host: redis
+    port: 6379
+
+simulator:
+  replicaCount: 1
+  image:
+    repository: iot-simulator
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+
+telemetryIngest:
+  replicaCount: 1
+  image:
+    repository: telemetry-ingest-service
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 8081
+
+alertDetection:
+  replicaCount: 1
+  image:
+    repository: alert-detection-service
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 8082
+  dedupWindowSeconds: 60
+
+notification:
+  replicaCount: 1
+  image:
+    repository: notification-service
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 8083
+  mail:
+    host: mailhog
+    port: 1025
+  email:
+    to: admin@iot-platform.local
+    from: alerts@iot-platform.local
+  dedupWindowSeconds: 60
+
+keda:
+  enabled: false
+  ingest:
+    minReplicaCount: 1
+    maxReplicaCount: 10
+    lagThreshold: "1000"
+    topic: raw-telemetry
+    consumerGroup: ingest-service
+  alertDetection:
+    minReplicaCount: 1
+    maxReplicaCount: 5
+    lagThreshold: "500"
+    topic: raw-telemetry
+    consumerGroup: alert-detection-service

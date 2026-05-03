@@ -1,0 +1,72 @@
+digraph IoTArchitecture {
+  graph [
+    rankdir=LR,
+    bgcolor="white",
+    pad="0.20",
+    nodesep="0.38",
+    ranksep="0.68",
+    splines=polyline,
+    fontname="Helvetica",
+    fontsize=20,
+    labelloc="t",
+    label="Architektura platformy IoT Telemetry"
+  ];
+
+  node [
+    shape=box,
+    style="rounded,filled",
+    penwidth=2,
+    fontname="Helvetica",
+    fontsize=12,
+    margin="0.12,0.08"
+  ];
+
+  edge [
+    fontname="Helvetica",
+    fontsize=9,
+    color="#475569",
+    fontcolor="#334155",
+    penwidth=1.5,
+    arrowsize=0.75
+  ];
+
+  simulator [fillcolor="#E8F5E9", color="#2E7D32", label="iot-simulator\n\nTelemetryEvent\nczujniki symulowane"];
+  kafka [fillcolor="#EEF2FF", color="#3730A3", label="Apache Kafka\n\nraw-telemetry\nalerts\nDLT topics"];
+
+  ingest [fillcolor="#EFF6FF", color="#2563EB", label="telemetry-ingest-service\n\nwalidacja\nzapis batch\nstan urządzeń"];
+  alert [fillcolor="#FFF7ED", color="#EA580C", label="alert-detection-service\n\nstrategie detekcji\n1 event = 1 alert\nreason"];
+  notification [fillcolor="#FDF2F8", color="#BE185D", label="notification-service\n\nidempotencja\nemail / webhook"];
+
+  timescale [fillcolor="#F0FDFA", color="#0F766E", label="TimescaleDB\n\ntelemetria\nhistoria alertów"];
+  redis [fillcolor="#FEF2F2", color="#DC2626", label="Redis\n\ndevice:state:{id}\nalerts:active\ndedup + TTL"];
+  mailhog [fillcolor="#FFFBEB", color="#CA8A04", label="MailHog / webhook\n\npowiadomienia"];
+  dlt [fillcolor="#F8FAFC", color="#64748B", label="Dead Letter Topics\n\nraw-telemetry-dlt\nalerts-dlt"];
+
+  prometheus [fillcolor="#FAF5FF", color="#7C3AED", label="Prometheus\n\nmetryki aplikacyjne\nhealth targetów"];
+  grafana [fillcolor="#F5F3FF", color="#6D28D9", label="Grafana\n\ndashboard telemetryczny\ndashboard observability"];
+
+  { rank=same; ingest; alert; notification; }
+  { rank=same; timescale; redis; mailhog; dlt; }
+
+  simulator -> kafka [label="raw telemetry"];
+  kafka -> ingest [label="consume"];
+  kafka -> alert [label="consume"];
+  alert -> notification [label="alerts", color="#BE185D", fontcolor="#BE185D"];
+
+  ingest -> timescale [label="write"];
+  ingest -> redis [label="cache"];
+  alert -> timescale [label="persist"];
+  alert -> redis [label="active + dedup"];
+  notification -> mailhog [label="send"];
+
+  ingest -> dlt [label="invalid", style=dashed, color="#64748B"];
+  notification -> dlt [label="invalid", style=dashed, color="#64748B"];
+
+  ingest -> prometheus [style=dotted, color="#7C3AED", label="metrics"];
+  alert -> prometheus [style=dotted, color="#7C3AED", label="metrics"];
+  notification -> prometheus [style=dotted, color="#7C3AED", label="metrics"];
+  dlt -> prometheus [style=dotted, color="#7C3AED", label="errors"];
+
+  prometheus -> grafana [label="PromQL"];
+  timescale -> grafana [label="SQL", constraint=false];
+}

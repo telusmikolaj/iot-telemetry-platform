@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+spec:
+  replicas: {{ .Values.notification.replicaCount }}
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      containers:
+        - name: notification-service
+          image: "{{ .Values.notification.image.repository }}:{{ .Values.notification.image.tag }}"
+          imagePullPolicy: {{ .Values.notification.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.notification.service.port }}
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-config
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: SPRING_DATA_REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-config
+                  key: REDIS_HOST
+            - name: SPRING_DATA_REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-config
+                  key: REDIS_PORT
+            - name: SPRING_MAIL_HOST
+              value: {{ .Values.notification.mail.host | quote }}
+            - name: SPRING_MAIL_PORT
+              value: {{ .Values.notification.mail.port | quote }}
+            - name: NOTIFICATION_DEDUP_WINDOW_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-config
+                  key: NOTIFICATION_DEDUP_WINDOW_SECONDS
+            - name: NOTIFICATION_EMAIL_TO
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-secrets
+                  key: NOTIFICATION_EMAIL_TO
+            - name: NOTIFICATION_EMAIL_FROM
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-secrets
+                  key: NOTIFICATION_EMAIL_FROM
+            - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+              value: "health,info,prometheus"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+spec:
+  selector:
+    app: notification-service
+  ports:
+    - name: http
+      port: {{ .Values.notification.service.port }}
+      targetPort: {{ .Values.notification.service.port }}

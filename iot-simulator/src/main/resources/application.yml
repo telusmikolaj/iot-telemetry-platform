@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: iot-simulator
+  kafka:
+    bootstrap-servers: localhost:9092
+
+server:
+  port: 8080
+
+simulator:
+  interval-ms: 5000
+  anomaly-probability: 0.05
+  anomaly-multiplier: 3.0
+  devices:
+    - prefix: temp-sensor
+      metric-type: temperature
+      unit: "\u00B0C"
+      count: 10
+      base-value: 22.0
+      amplitude: 5.0
+      noise-std-dev: 0.5
+
+    - prefix: humidity-sensor
+      metric-type: humidity
+      unit: "%"
+      count: 10
+      base-value: 55.0
+      amplitude: 10.0
+      noise-std-dev: 2.0
+
+    - prefix: pressure-sensor
+      metric-type: pressure
+      unit: hPa
+      count: 5
+      base-value: 1013.0
+      amplitude: 5.0
+      noise-std-dev: 1.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true

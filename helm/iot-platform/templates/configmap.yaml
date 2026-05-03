@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "iot-platform.fullname" . }}-config
+data:
+  KAFKA_BOOTSTRAP_SERVERS: {{ .Values.global.kafkaBootstrapServers | quote }}
+  POSTGRES_HOST: {{ .Values.global.postgres.host | quote }}
+  POSTGRES_PORT: {{ .Values.global.postgres.port | quote }}
+  POSTGRES_DB: {{ .Values.global.postgres.database | quote }}
+  REDIS_HOST: {{ .Values.global.redis.host | quote }}
+  REDIS_PORT: {{ .Values.global.redis.port | quote }}
+  ALERT_DEDUP_WINDOW_SECONDS: {{ .Values.alertDetection.dedupWindowSeconds | quote }}
+  NOTIFICATION_DEDUP_WINDOW_SECONDS: {{ .Values.notification.dedupWindowSeconds | quote }}

@@ -1,0 +1,25 @@
+# Maven
+**/target/
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and runtime files
+*.log
+logs/
+*.pid
+
+# Env and secrets
+.env
+.env.*
+
+# Build caches
+.mvn/timing.properties

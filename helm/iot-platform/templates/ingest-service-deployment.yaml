@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingest-service
+spec:
+  replicas: {{ .Values.telemetryIngest.replicaCount }}
+  selector:
+    matchLabels:
+      app: ingest-service
+  template:
+    metadata:
+      labels:
+        app: ingest-service
+    spec:
+      containers:
+        - name: ingest-service
+          image: "{{ .Values.telemetryIngest.image.repository }}:{{ .Values.telemetryIngest.image.tag }}"
+          imagePullPolicy: {{ .Values.telemetryIngest.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.telemetryIngest.service.port }}
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-config
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://{{ .Values.global.postgres.host }}:{{ .Values.global.postgres.port }}/{{ .Values.global.postgres.database }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-secrets
+                  key: POSTGRES_USERNAME
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-secrets
+                  key: POSTGRES_PASSWORD
+            - name: SPRING_DATA_REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-config
+                  key: REDIS_HOST
+            - name: SPRING_DATA_REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "iot-platform.fullname" . }}-config
+                  key: REDIS_PORT
+            - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+              value: "health,info,prometheus"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingest-service
+spec:
+  selector:
+    app: ingest-service
+  ports:
+    - name: http
+      port: {{ .Values.telemetryIngest.service.port }}
+      targetPort: {{ .Values.telemetryIngest.service.port }}

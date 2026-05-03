@@ -1,0 +1,52 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: 'iot-services-host'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - host.docker.internal:8080
+        labels:
+          runtime: host
+          service: iot-simulator
+      - targets:
+          - host.docker.internal:8081
+        labels:
+          runtime: host
+          service: telemetry-ingest-service
+      - targets:
+          - host.docker.internal:8082
+        labels:
+          runtime: host
+          service: alert-detection-service
+      - targets:
+          - host.docker.internal:8083
+        labels:
+          runtime: host
+          service: notification-service
+
+  - job_name: 'iot-services-compose'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - iot-simulator:8080
+        labels:
+          runtime: compose
+          service: iot-simulator
+      - targets:
+          - telemetry-ingest-service:8081
+        labels:
+          runtime: compose
+          service: telemetry-ingest-service
+      - targets:
+          - alert-detection-service:8082
+        labels:
+          runtime: compose
+          service: alert-detection-service
+      - targets:
+          - notification-service:8083
+        labels:
+          runtime: compose
+          service: notification-service

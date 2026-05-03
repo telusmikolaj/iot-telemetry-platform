@@ -1,0 +1,18 @@
+{{- if .Values.keda.enabled }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: ingest-service-scaler
+spec:
+  scaleTargetRef:
+    name: ingest-service
+  minReplicaCount: {{ .Values.keda.ingest.minReplicaCount }}
+  maxReplicaCount: {{ .Values.keda.ingest.maxReplicaCount }}
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: {{ .Values.global.kafkaBootstrapServers | quote }}
+        consumerGroup: {{ .Values.keda.ingest.consumerGroup | quote }}
+        topic: {{ .Values.keda.ingest.topic | quote }}
+        lagThreshold: {{ .Values.keda.ingest.lagThreshold | quote }}
+{{- end }}

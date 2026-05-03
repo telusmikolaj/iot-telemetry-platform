@@ -1,0 +1,18 @@
+{{- if .Values.keda.enabled }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: alert-detection-service-scaler
+spec:
+  scaleTargetRef:
+    name: alert-detection-service
+  minReplicaCount: {{ .Values.keda.alertDetection.minReplicaCount }}
+  maxReplicaCount: {{ .Values.keda.alertDetection.maxReplicaCount }}
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: {{ .Values.global.kafkaBootstrapServers | quote }}
+        consumerGroup: {{ .Values.keda.alertDetection.consumerGroup | quote }}
+        topic: {{ .Values.keda.alertDetection.topic | quote }}
+        lagThreshold: {{ .Values.keda.alertDetection.lagThreshold | quote }}
+{{- end }}
